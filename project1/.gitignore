@@ -1,0 +1,8 @@
+out/
+target/
+db/
+data/
+.idea/
+*.iml
+.codeartsdoer/
+.arts
