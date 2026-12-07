@@ -7,12 +7,14 @@ import sims.db.DBManager;
 import sims.model.Course;
 import sims.repository.JdbcCourseRepository;
 import sims.repository.JdbcEnrollmentRepository;
+import sims.repository.JdbcGradeRepository;
 
 import java.util.List;
 
 public class CourseService {
     private JdbcCourseRepository courseRepo = new JdbcCourseRepository(DBManager.getInstance().getConnection());
     private JdbcEnrollmentRepository enrollmentRepo = new JdbcEnrollmentRepository(DBManager.getInstance().getConnection());
+    private JdbcGradeRepository gradeRepo = new JdbcGradeRepository(DBManager.getInstance().getConnection());
 
     public void addCourse(String code, String title) throws DuplicateEntryException {
         Validator.validateCourseCode(code);
@@ -31,6 +33,7 @@ public class CourseService {
     public void deleteCourse(String code) throws EntityNotFoundException {
         courseRepo.findByCode(code).orElseThrow(() -> new EntityNotFoundException("Course code not found: " + code));
         enrollmentRepo.deleteByCourseCode(code);
+        gradeRepo.deleteByCourse(code);
         courseRepo.delete(code);
     }
 
