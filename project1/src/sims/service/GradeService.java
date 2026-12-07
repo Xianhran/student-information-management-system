@@ -3,18 +3,37 @@ package sims.service;
 import sims.common.EntityNotFoundException;
 import sims.db.DBManager;
 import sims.model.Grade;
+import sims.repository.CourseRepository;
+import sims.repository.EnrollmentRepository;
+import sims.repository.GradeRepository;
 import sims.repository.JdbcCourseRepository;
 import sims.repository.JdbcEnrollmentRepository;
 import sims.repository.JdbcGradeRepository;
 import sims.repository.JdbcStudentRepository;
+import sims.repository.StudentRepository;
 
 import java.util.List;
 
 public class GradeService {
-    private JdbcGradeRepository gradeRepo = new JdbcGradeRepository(DBManager.getInstance().getConnection());
-    private JdbcStudentRepository studentRepo = new JdbcStudentRepository(DBManager.getInstance().getConnection());
-    private JdbcCourseRepository courseRepo = new JdbcCourseRepository(DBManager.getInstance().getConnection());
-    private JdbcEnrollmentRepository enrollmentRepo = new JdbcEnrollmentRepository(DBManager.getInstance().getConnection());
+    private final GradeRepository gradeRepo;
+    private final StudentRepository studentRepo;
+    private final CourseRepository courseRepo;
+    private final EnrollmentRepository enrollmentRepo;
+
+    public GradeService() {
+        this(new JdbcGradeRepository(DBManager.getInstance().getConnection()),
+                new JdbcStudentRepository(DBManager.getInstance().getConnection()),
+                new JdbcCourseRepository(DBManager.getInstance().getConnection()),
+                new JdbcEnrollmentRepository(DBManager.getInstance().getConnection()));
+    }
+
+    public GradeService(GradeRepository gradeRepo, StudentRepository studentRepo, CourseRepository courseRepo,
+                        EnrollmentRepository enrollmentRepo) {
+        this.gradeRepo = gradeRepo;
+        this.studentRepo = studentRepo;
+        this.courseRepo = courseRepo;
+        this.enrollmentRepo = enrollmentRepo;
+    }
 
     public void recordGrade(String studentId, String courseCode, int score) throws EntityNotFoundException {
         if (score < 0 || score > 100) {

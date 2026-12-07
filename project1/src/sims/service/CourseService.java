@@ -5,6 +5,9 @@ import sims.common.EntityNotFoundException;
 import sims.common.Validator;
 import sims.db.DBManager;
 import sims.model.Course;
+import sims.repository.CourseRepository;
+import sims.repository.EnrollmentRepository;
+import sims.repository.GradeRepository;
 import sims.repository.JdbcCourseRepository;
 import sims.repository.JdbcEnrollmentRepository;
 import sims.repository.JdbcGradeRepository;
@@ -12,9 +15,21 @@ import sims.repository.JdbcGradeRepository;
 import java.util.List;
 
 public class CourseService {
-    private JdbcCourseRepository courseRepo = new JdbcCourseRepository(DBManager.getInstance().getConnection());
-    private JdbcEnrollmentRepository enrollmentRepo = new JdbcEnrollmentRepository(DBManager.getInstance().getConnection());
-    private JdbcGradeRepository gradeRepo = new JdbcGradeRepository(DBManager.getInstance().getConnection());
+    private final CourseRepository courseRepo;
+    private final EnrollmentRepository enrollmentRepo;
+    private final GradeRepository gradeRepo;
+
+    public CourseService() {
+        this(new JdbcCourseRepository(DBManager.getInstance().getConnection()),
+                new JdbcEnrollmentRepository(DBManager.getInstance().getConnection()),
+                new JdbcGradeRepository(DBManager.getInstance().getConnection()));
+    }
+
+    public CourseService(CourseRepository courseRepo, EnrollmentRepository enrollmentRepo, GradeRepository gradeRepo) {
+        this.courseRepo = courseRepo;
+        this.enrollmentRepo = enrollmentRepo;
+        this.gradeRepo = gradeRepo;
+    }
 
     public void addCourse(String code, String title) throws DuplicateEntryException {
         Validator.validateCourseCode(code);
