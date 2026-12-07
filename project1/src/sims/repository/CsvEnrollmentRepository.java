@@ -13,6 +13,10 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * P2 起由 Jdbc 实现替代，保留以供对照。
+ */
+@Deprecated
 public class CsvEnrollmentRepository implements EnrollmentRepository {
     private static String getFilePath() {
         return Main.resolveDataFile("enrollments.csv").toString();

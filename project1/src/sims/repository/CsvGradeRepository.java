@@ -12,7 +12,12 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
+/**
+ * P2 起由 Jdbc 实现替代，保留以供对照。
+ */
+@Deprecated
 public class CsvGradeRepository implements GradeRepository {
     private static String getFilePath() {
         return Main.resolveDataFile("grades.csv").toString();
@@ -62,13 +67,13 @@ public class CsvGradeRepository implements GradeRepository {
     }
 
     @Override
-    public Grade find(String studentId, String courseCode) {
+    public Optional<Grade> find(String studentId, String courseCode) {
         for (Grade g : findAll()) {
             if (g.getStudentId().equals(studentId) && g.getCourseCode().equals(courseCode)) {
-                return g;
+                return Optional.of(g);
             }
         }
-        return null;
+        return Optional.empty();
     }
 
     @Override
