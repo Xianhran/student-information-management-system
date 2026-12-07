@@ -5,16 +5,31 @@ import sims.common.EntityNotFoundException;
 import sims.common.Validator;
 import sims.db.DBManager;
 import sims.model.Enrollment;
+import sims.repository.CourseRepository;
+import sims.repository.EnrollmentRepository;
 import sims.repository.JdbcCourseRepository;
 import sims.repository.JdbcEnrollmentRepository;
 import sims.repository.JdbcStudentRepository;
+import sims.repository.StudentRepository;
 
 import java.util.List;
 
 public class EnrollmentService {
-    private JdbcEnrollmentRepository enrollmentRepo = new JdbcEnrollmentRepository(DBManager.getInstance().getConnection());
-    private JdbcStudentRepository studentRepo = new JdbcStudentRepository(DBManager.getInstance().getConnection());
-    private JdbcCourseRepository courseRepo = new JdbcCourseRepository(DBManager.getInstance().getConnection());
+    private final EnrollmentRepository enrollmentRepo;
+    private final StudentRepository studentRepo;
+    private final CourseRepository courseRepo;
+
+    public EnrollmentService() {
+        this(new JdbcEnrollmentRepository(DBManager.getInstance().getConnection()),
+                new JdbcStudentRepository(DBManager.getInstance().getConnection()),
+                new JdbcCourseRepository(DBManager.getInstance().getConnection()));
+    }
+
+    public EnrollmentService(EnrollmentRepository enrollmentRepo, StudentRepository studentRepo, CourseRepository courseRepo) {
+        this.enrollmentRepo = enrollmentRepo;
+        this.studentRepo = studentRepo;
+        this.courseRepo = courseRepo;
+    }
 
     public void enroll(String studentId, String courseCode) throws EntityNotFoundException, DuplicateEnrollmentException {
         Validator.validateStudentId(studentId);

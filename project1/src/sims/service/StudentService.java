@@ -5,16 +5,31 @@ import sims.common.EntityNotFoundException;
 import sims.common.Validator;
 import sims.db.DBManager;
 import sims.model.Student;
+import sims.repository.EnrollmentRepository;
+import sims.repository.GradeRepository;
 import sims.repository.JdbcEnrollmentRepository;
 import sims.repository.JdbcGradeRepository;
 import sims.repository.JdbcStudentRepository;
+import sims.repository.StudentRepository;
 
 import java.util.List;
 
 public class StudentService {
-    private JdbcStudentRepository studentRepo = new JdbcStudentRepository(DBManager.getInstance().getConnection());
-    private JdbcEnrollmentRepository enrollmentRepo = new JdbcEnrollmentRepository(DBManager.getInstance().getConnection());
-    private JdbcGradeRepository gradeRepo = new JdbcGradeRepository(DBManager.getInstance().getConnection());
+    private final StudentRepository studentRepo;
+    private final EnrollmentRepository enrollmentRepo;
+    private final GradeRepository gradeRepo;
+
+    public StudentService() {
+        this(new JdbcStudentRepository(DBManager.getInstance().getConnection()),
+                new JdbcEnrollmentRepository(DBManager.getInstance().getConnection()),
+                new JdbcGradeRepository(DBManager.getInstance().getConnection()));
+    }
+
+    public StudentService(StudentRepository studentRepo, EnrollmentRepository enrollmentRepo, GradeRepository gradeRepo) {
+        this.studentRepo = studentRepo;
+        this.enrollmentRepo = enrollmentRepo;
+        this.gradeRepo = gradeRepo;
+    }
 
     public void addStudent(String id, String name) throws DuplicateEntryException {
         Validator.validateStudentId(id);
