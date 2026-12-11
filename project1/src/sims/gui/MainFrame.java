@@ -44,8 +44,8 @@ public class MainFrame extends JFrame {
         nav.add(gradesButton);
         nav.add(exitButton);
 
-        cardPanel.add(placeholderPanel("Students"), "students");
-        cardPanel.add(placeholderPanel("Courses"), "courses");
+        cardPanel.add(new StudentPanel(), "students");
+        cardPanel.add(new CoursePanel(), "courses");
         cardPanel.add(placeholderPanel("Enrollment"), "enrollment");
         cardPanel.add(placeholderPanel("Grades"), "grades");
 
