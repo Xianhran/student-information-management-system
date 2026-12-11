@@ -24,6 +24,7 @@ import java.awt.GridLayout;
 import java.util.List;
 
 public class GradePanel extends JPanel {
+    private GradeService gradeService;
     private StudentService studentService;
     private CourseService courseService;
     private final JComboBox<String> studentBox = new JComboBox<>();
@@ -79,16 +80,18 @@ public class GradePanel extends JPanel {
         return courseService;
     }
 
+    private GradeService getService() {
+        if (gradeService == null) {
+            gradeService = new GradeService();
+        }
+        return gradeService;
+    }
+
     private void addButton(JPanel panel, String text, java.awt.event.ActionListener listener) {
         JButton button = new JButton(text);
         button.addActionListener(listener);
         panel.add(button);
     }
-
-    /* ========== MODIFICATION POINT (Huang Ziyi): GradeService created per click ==========
-       Every button event below builds a brand-new GradeService with "new GradeService()"
-       on each single click, instead of reusing one instance like the other panels do.
-       Fix later: hold one lazily initialised GradeService field. */
 
     private void doRecord() {
         int score;
@@ -107,7 +110,7 @@ public class GradePanel extends JPanel {
             return;
         }
         try {
-            new GradeService().recordGrade(studentId, courseCode, score);
+            getService().recordGrade(studentId, courseCode, score);
             doTranscript();
             scoreField.setText("");
         } catch (EntityNotFoundException | RuntimeException ex) {
@@ -123,7 +126,7 @@ public class GradePanel extends JPanel {
             return;
         }
         try {
-            List<Grade> grades = new GradeService().getTranscript(studentId);
+            List<Grade> grades = getService().getTranscript(studentId);
             fillTable(grades);
         } catch (EntityNotFoundException | RuntimeException ex) {
             showError(ex);
@@ -138,7 +141,7 @@ public class GradePanel extends JPanel {
             return;
         }
         try {
-            double average = new GradeService().getCourseAverage(courseCode);
+            double average = getService().getCourseAverage(courseCode);
             String message = Double.isNaN(average)
                     ? "No grades recorded yet for course " + courseCode
                     : "Average score of " + courseCode + ": " + String.format("%.2f", average);
