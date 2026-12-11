@@ -93,6 +93,14 @@ public class GradePanel extends JPanel {
         panel.add(button);
     }
 
+    /* ========== MODIFICATION POINT (Huang Ziyi): no exception handling on submit ==========
+       doRecord calls recordGrade without any try-catch around the service call.
+       When GradeService throws (score out of range, student has not enrolled),
+       the exception bubbles up through the EDT, gets printed to the console and
+       the user sees nothing - no dialog, no feedback.
+       Fix later: wrap the service call in try-catch and show the message with
+       showError() like the other panels do. */
+
     private void doRecord() {
         int score;
         try {
@@ -111,11 +119,11 @@ public class GradePanel extends JPanel {
         }
         try {
             getService().recordGrade(studentId, courseCode, score);
-            doTranscript();
-            scoreField.setText("");
-        } catch (EntityNotFoundException | RuntimeException ex) {
-            showError(ex);
+        } catch (EntityNotFoundException ex) {
+            throw new RuntimeException(ex);
         }
+        doTranscript();
+        scoreField.setText("");
     }
 
     private void doTranscript() {
