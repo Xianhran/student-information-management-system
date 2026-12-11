@@ -35,8 +35,8 @@ public class StudentPanel extends JPanel {
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
-        addButton(buttons, "Add Student", e -> showStudentDialog());
-        addButton(buttons, "Update Student", e -> showStudentDialog());
+        addButton(buttons, "Add Student", e -> doAdd());
+        addButton(buttons, "Update Student", e -> doUpdate());
         addButton(buttons, "Delete Student", e -> doDelete());
         addButton(buttons, "Refresh", e -> refresh());
 
@@ -59,14 +59,7 @@ public class StudentPanel extends JPanel {
         panel.add(button);
     }
 
-    /* ========== MODIFICATION POINT (Huang Ziyi): shared add/update dialog ==========
-       Both Add Student and Update Student open the exact same dialog. The dialog
-       does not know which button opened it: it always calls addStudent first and,
-       when the ID already exists (DuplicateEntryException), silently falls back to
-       updateStudent. So "add" can turn into "update" without the user knowing.
-       Fix later: pass the mode into the dialog, prefill and lock the ID field when
-       updating from the selected table row, and call exactly one service method. */
-    private void showStudentDialog() {
+    private void doAdd() {
         JTextField idField = new JTextField();
         JTextField nameField = new JTextField();
         JPanel form = new JPanel(new GridLayout(2, 2, 8, 8));
@@ -75,27 +68,48 @@ public class StudentPanel extends JPanel {
         form.add(new JLabel("Name:"));
         form.add(nameField);
 
-        int result = JOptionPane.showConfirmDialog(this, form, "Student",
+        int result = JOptionPane.showConfirmDialog(this, form, "Add Student",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (result != JOptionPane.OK_OPTION) {
             return;
         }
         try {
             getService().addStudent(idField.getText().trim(), nameField.getText().trim());
-        } catch (DuplicateEntryException ex) {
-            try {
-                getService().updateStudent(idField.getText().trim(), nameField.getText().trim());
-            } catch (EntityNotFoundException e2) {
-                showError(e2);
-            }
-        } catch (IllegalArgumentException ex) {
-            showError(ex);
-        } catch (RuntimeException ex) {
+            refresh();
+        } catch (DuplicateEntryException | RuntimeException ex) {
             showError(ex);
         }
-        refresh();
     }
-    /* ========== end of modification point ========== */
+
+    private void doUpdate() {
+        int viewRow = table.getSelectedRow();
+        if (viewRow < 0) {
+            JOptionPane.showMessageDialog(this, "Please select a student in the table first",
+                    "Warning", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        String id = String.valueOf(tableModel.getValueAt(viewRow, 0));
+        JTextField idField = new JTextField(id);
+        idField.setEditable(false);
+        JTextField nameField = new JTextField(String.valueOf(tableModel.getValueAt(viewRow, 1)));
+        JPanel form = new JPanel(new GridLayout(2, 2, 8, 8));
+        form.add(new JLabel("Student ID:"));
+        form.add(idField);
+        form.add(new JLabel("Name:"));
+        form.add(nameField);
+
+        int result = JOptionPane.showConfirmDialog(this, form, "Update Student",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (result != JOptionPane.OK_OPTION) {
+            return;
+        }
+        try {
+            getService().updateStudent(id, nameField.getText().trim());
+            refresh();
+        } catch (EntityNotFoundException | RuntimeException ex) {
+            showError(ex);
+        }
+    }
 
     private void doDelete() {
         int viewRow = table.getSelectedRow();
@@ -105,6 +119,12 @@ public class StudentPanel extends JPanel {
             return;
         }
         String id = String.valueOf(tableModel.getValueAt(viewRow, 0));
+        int confirm = JOptionPane.showConfirmDialog(this, "Delete student " + id
+                        + "? Enrollments and grades of this student will also be deleted.",
+                "Confirm Delete", JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (confirm != JOptionPane.OK_OPTION) {
+            return;
+        }
         try {
             getService().deleteStudent(id);
             refresh();
