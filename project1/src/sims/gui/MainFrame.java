@@ -47,7 +47,7 @@ public class MainFrame extends JFrame {
         cardPanel.add(new StudentPanel(), "students");
         cardPanel.add(new CoursePanel(), "courses");
         cardPanel.add(new EnrollmentPanel(), "enrollment");
-        cardPanel.add(placeholderPanel("Grades"), "grades");
+        cardPanel.add(new GradePanel(), "grades");
 
         add(nav, BorderLayout.WEST);
         add(cardPanel, BorderLayout.CENTER);
