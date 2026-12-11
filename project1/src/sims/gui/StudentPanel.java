@@ -19,6 +19,7 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.util.List;
+import java.util.UUID;
 
 public class StudentPanel extends JPanel {
     private StudentService studentService;
@@ -60,11 +61,8 @@ public class StudentPanel extends JPanel {
     }
 
     private void doAdd() {
-        JTextField idField = new JTextField();
         JTextField nameField = new JTextField();
-        JPanel form = new JPanel(new GridLayout(2, 2, 8, 8));
-        form.add(new JLabel("Student ID:"));
-        form.add(idField);
+        JPanel form = new JPanel(new GridLayout(1, 2, 8, 8));
         form.add(new JLabel("Name:"));
         form.add(nameField);
 
@@ -73,8 +71,9 @@ public class StudentPanel extends JPanel {
         if (result != JOptionPane.OK_OPTION) {
             return;
         }
+        String id = "S" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         try {
-            getService().addStudent(idField.getText().trim(), nameField.getText().trim());
+            getService().addStudent(id, nameField.getText().trim());
             refresh();
         } catch (DuplicateEntryException | RuntimeException ex) {
             showError(ex);
