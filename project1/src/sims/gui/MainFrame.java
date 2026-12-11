@@ -3,12 +3,10 @@ package sims.gui;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Dimension;
-import java.awt.Font;
 import java.awt.GridLayout;
 
 public class MainFrame extends JFrame {
@@ -51,14 +49,6 @@ public class MainFrame extends JFrame {
 
         add(nav, BorderLayout.WEST);
         add(cardPanel, BorderLayout.CENTER);
-    }
-
-    private JPanel placeholderPanel(String title) {
-        JPanel panel = new JPanel(new BorderLayout());
-        JLabel label = new JLabel(title + " management panel", JLabel.CENTER);
-        label.setFont(new Font("SansSerif", Font.ITALIC, 16));
-        panel.add(label, BorderLayout.CENTER);
-        return panel;
     }
 
     // panel switching happens here: CardLayout.show swaps the visible panel
