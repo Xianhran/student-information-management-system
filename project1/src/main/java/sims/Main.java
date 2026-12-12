@@ -1,12 +1,15 @@
 package sims;
 
+import sims.gui.MainFrame;
 import sims.service.CourseService;
 import sims.service.EnrollmentService;
 import sims.service.StudentService;
 import sims.ui.MainMenu;
 
+import javax.swing.SwingUtilities;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Arrays;
 
 public class Main {
     private static StudentService studentService = new StudentService();
@@ -14,7 +17,11 @@ public class Main {
     private static EnrollmentService enrollmentService = new EnrollmentService();
 
     public static void main(String[] args) {
-        new MainMenu().displayMenu();
+        if (Arrays.asList(args).contains("--cli")) {
+            new MainMenu().displayMenu();
+        } else {
+            SwingUtilities.invokeLater(() -> new MainFrame().setVisible(true));
+        }
     }
 
     public static java.nio.file.Path resolveDataFile(String relative) {
