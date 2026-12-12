@@ -63,7 +63,7 @@ public class GradePanel extends JPanel {
 
         add(new JScrollPane(table), BorderLayout.CENTER);
 
-        refreshComboBoxes();
+        refreshSelectors();
     }
 
     private StudentService getStudentService() {
@@ -153,7 +153,7 @@ public class GradePanel extends JPanel {
     }
 
     private void refresh() {
-        refreshComboBoxes();
+        refreshSelectors();
         tableModel.setRowCount(0);
     }
 
@@ -167,7 +167,7 @@ public class GradePanel extends JPanel {
         return display == null ? null : display.split(" - ")[0];
     }
 
-    private void refreshComboBoxes() {
+    public void refreshSelectors() {
         try {
             studentBox.removeAllItems();
             List<Student> students = getStudentService().getAllStudents();

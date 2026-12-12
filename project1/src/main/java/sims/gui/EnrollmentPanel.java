@@ -60,7 +60,7 @@ public class EnrollmentPanel extends JPanel {
 
         add(new JScrollPane(table), BorderLayout.CENTER);
 
-        refreshComboBoxes();
+        refreshSelectors();
     }
 
     private EnrollmentService getEnrollmentService() {
@@ -160,7 +160,7 @@ public class EnrollmentPanel extends JPanel {
         return display == null ? null : display.split(" - ")[0];
     }
 
-    private void refreshComboBoxes() {
+    public void refreshSelectors() {
         try {
             studentBox.removeAllItems();
             List<Student> students = getStudentService().getAllStudents();

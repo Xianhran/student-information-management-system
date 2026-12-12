@@ -13,6 +13,8 @@ public class MainFrame extends JFrame {
 
     private final CardLayout cards = new CardLayout();
     private final JPanel cardPanel = new JPanel(cards);
+    private final EnrollmentPanel enrollmentPanel = new EnrollmentPanel();
+    private final GradePanel gradePanel = new GradePanel();
 
     public MainFrame() {
         super("SIMS Student Information Management System");
@@ -44,8 +46,8 @@ public class MainFrame extends JFrame {
 
         cardPanel.add(new StudentPanel(), "students");
         cardPanel.add(new CoursePanel(), "courses");
-        cardPanel.add(new EnrollmentPanel(), "enrollment");
-        cardPanel.add(new GradePanel(), "grades");
+        cardPanel.add(enrollmentPanel, "enrollment");
+        cardPanel.add(gradePanel, "grades");
 
         add(nav, BorderLayout.WEST);
         add(cardPanel, BorderLayout.CENTER);
@@ -54,5 +56,10 @@ public class MainFrame extends JFrame {
     // panel switching happens here: CardLayout.show swaps the visible panel
     private void switchPanel(String key) {
         cards.show(cardPanel, key);
+        if ("enrollment".equals(key)) {
+            enrollmentPanel.refreshSelectors();
+        } else if ("grades".equals(key)) {
+            gradePanel.refreshSelectors();
+        }
     }
 }
