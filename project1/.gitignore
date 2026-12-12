@@ -1,0 +1,10 @@
+out/
+target/
+/db/
+data/
+.idea/
+*.iml
+.codeartsdoer/
+.arts
+0zderby.log
+derby.log
